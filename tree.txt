@@ -1,0 +1,87 @@
+service-level-test/
+├── core/
+│   ├── __init__.py
+│   ├── api_client.py                        # Order service HTTP client (uses logger)
+│   ├── config.py                            # ORDER_SERVICE_URL, PAYMENT_MOCK_URL from env
+│   └── logger.py                            # NEW: test logger factory (file + console)
+│
+├── online_store/
+│   ├── __init__.py
+│   ├── order_service.py
+│   └── assertions.py
+│
+├── resources/
+│   ├── __init__.py
+│   │
+│   ├── mock/                                # The Payment mock (runnable Flask service)
+│   │   ├── __init__.py
+│   │   ├── CLAUDE.md
+│   │   ├── Dockerfile
+│   │   ├── docker-compose.mock.yml          # Mounts ./logs as a volume
+│   │   ├── requirements.txt
+│   │   ├── client/
+│   │   │   ├── __init__.py
+│   │   │   └── payment_api_mock_client.py
+│   │   ├── src/
+│   │   │   ├── __init__.py
+│   │   │   ├── app.py                       # Calls setup_logging() at startup
+│   │   │   ├── config/                      # NEW
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── logging_config.py        # NEW: dictConfig (stdout + rotating file)
+│   │   │   ├── common/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── responses.py
+│   │   │   │   ├── faults.py
+│   │   │   │   ├── recording.py
+│   │   │   │   └── logging.py               # NEW: @log_request middleware, get_logger()
+│   │   │   ├── blueprints/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── users.py
+│   │   │   │   ├── payments.py
+│   │   │   │   └── control.py
+│   │   │   └── data/
+│   │   │       ├── __init__.py
+│   │   │       ├── datastore.py
+│   │   │       ├── ids.py
+│   │   │       └── seed.py
+│   │   ├── mock_tests/
+│   │   │   ├── __init__.py
+│   │   │   ├── conftest.py
+│   │   │   ├── test_datastore.py
+│   │   │   ├── test_users_api.py
+│   │   │   ├── test_payments_api.py
+│   │   │   ├── test_refunds_api.py
+│   │   │   ├── test_fault_injection.py
+│   │   │   └── test_logging.py               # NEW: asserts log lines are emitted
+│   │   ├── logs/                             # NEW: mock log output (gitignored)
+│   │   │   └── .gitkeep
+│   │   └── datastore/
+│   │       └── .gitkeep
+│   │
+│   └── stock/
+│       ├── __init__.py
+│       ├── stock_fixtures.py
+│       └── stock_scenarios.py
+│
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py                          # + logging setup, HTML report hooks
+│   ├── features/
+│   │   ├── create_order.feature
+│   │   ├── get_order.feature
+│   │   └── refund_order.feature
+│   ├── step_defs/
+│   │   ├── __init__.py
+│   │   ├── test_create_order_steps.py
+│   │   ├── test_get_order_steps.py
+│   │   └── test_refund_order_steps.py
+│   ├── logs/                                 # NEW: test run logs (gitignored)
+│   │   └── .gitkeep
+│   └── reports/                              # NEW: HTML reports (gitignored)
+│       └── .gitkeep
+│
+├── docker-compose.test.yml
+├── pytest.ini                                # + log + html report config
+├── pyproject.toml                            # + pytest-html dependency
+├── .gitignore                                # + resources/mock/logs/*, tests/logs/*, tests/reports/*
+└── README.md
